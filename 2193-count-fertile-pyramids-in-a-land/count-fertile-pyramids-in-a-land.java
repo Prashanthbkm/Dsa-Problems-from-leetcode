@@ -1,25 +1,67 @@
-class Solution {
-    public int countPyramids(int[][] grid) {
-        int[][] flipped = grid.clone();
-        Collections.reverse(Arrays.asList(flipped));
-        return count(grid) + count(flipped);
-    }
 
-    private int count(int[][] G) {
-        int n = G[0].length, ans = 0;
-        int[] prv = new int[n], cur = new int[n];
-        for (int[] row : G) {
-            cur[0] = row[0];
-            cur[n - 1] = row[n - 1];
-            for (int c = 1; c < n - 1; c++) {
-                int above = Math.min(prv[c], Math.min(prv[c - 1], prv[c + 1]));
-                cur[c] = row[c] * (above + 1);
-                ans += row[c] * above;
+class Solution {
+
+    public int countPyramids(int[][] grid) {
+
+        int m = grid.length;
+        int n = grid[0].length;
+
+        int[][] dp = new int[m][n];
+
+        int count = 0;
+
+        // Count normal pyramids
+        for (int i = m - 1; i >= 0; i--) {
+
+            for (int j = 0; j < n; j++) {
+
+                if (grid[i][j] == 1) {
+
+                    dp[i][j] = 1;
+
+                    if (i + 1 < m && j - 1 >= 0 && j + 1 < n) {
+
+                        dp[i][j] += Math.min(
+                            dp[i + 1][j - 1],
+                            Math.min(
+                                dp[i + 1][j],
+                                dp[i + 1][j + 1]
+                            )
+                        );
+                    }
+
+                    count += dp[i][j] - 1;
+                }
             }
-            int[] tmp = prv;
-            prv = cur;
-            cur = tmp;
         }
-        return ans;
+
+        // Count inverse pyramids
+        dp = new int[m][n];
+
+        for (int i = 0; i < m; i++) {
+
+            for (int j = 0; j < n; j++) {
+
+                if (grid[i][j] == 1) {
+
+                    dp[i][j] = 1;
+
+                    if (i - 1 >= 0 && j - 1 >= 0 && j + 1 < n) {
+
+                        dp[i][j] += Math.min(
+                            dp[i - 1][j - 1],
+                            Math.min(
+                                dp[i - 1][j],
+                                dp[i - 1][j + 1]
+                            )
+                        );
+                    }
+
+                    count += dp[i][j] - 1;
+                }
+            }
+        }
+
+        return count;
     }
 }
